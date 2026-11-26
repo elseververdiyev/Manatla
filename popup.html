@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <title>Manatla</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="icons/icon48.png" alt="" width="28" height="28">
+      <div>
+        <h1>Manatla</h1>
+        <p>Qiymət + karqo, manatla</p>
+      </div>
+    </div>
+    <label class="switch" title="Ümumi açar">
+      <input type="checkbox" id="enabled">
+      <span></span>
+    </label>
+  </header>
+
+  <section class="card" id="site-card">
+    <div class="row">
+      <div>
+        <div class="label">Bu sayt</div>
+        <div class="value" id="site-host">—</div>
+      </div>
+      <label class="switch small" title="Bu saytda işlət">
+        <input type="checkbox" id="site-enabled">
+        <span></span>
+      </label>
+    </div>
+    <div class="muted" id="site-count"></div>
+    <label class="field">
+      <span>Bu sayt üçün karqo tarifi</span>
+      <select id="site-origin"></select>
+    </label>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <div class="label">Məzənnə (1 vahid = ₼)</div>
+      <button class="ghost" id="refresh">Yenilə</button>
+    </div>
+    <div class="rates" id="rates"></div>
+    <div class="muted" id="rates-src"></div>
+  </section>
+
+  <section class="card">
+    <div class="label">Hesablama</div>
+    <label class="check">
+      <input type="checkbox" id="showCargo">
+      <span>Karqo xərcini əlavə et</span>
+    </label>
+    <div class="grid2">
+      <label class="field">
+        <span>Standart çəki (kq)</span>
+        <input type="number" id="defaultWeight" min="0.05" step="0.05">
+      </label>
+      <label class="field">
+        <span>Bank faizi (%)</span>
+        <input type="number" id="bankFee" min="0" step="0.1">
+      </label>
+    </div>
+  </section>
+
+  <details class="card" id="tariffs-card">
+    <summary>Karqo tarifləri</summary>
+
+    <div class="label sub">Valyuta → tarif</div>
+    <div class="map" id="cur-map"></div>
+
+    <div class="label sub">Tarifi redaktə et</div>
+    <select id="tariff-select"></select>
+    <div class="grid2">
+      <label class="field">
+        <span>Ad</span>
+        <input type="text" id="t-name">
+      </label>
+      <label class="field">
+        <span>Valyuta</span>
+        <select id="t-currency">
+          <option>AZN</option>
+          <option>USD</option>
+        </select>
+      </label>
+    </div>
+    <table class="rows">
+      <thead><tr><th>Çəki (kq-a qədər)</th><th>Qiymət</th><th></th></tr></thead>
+      <tbody id="t-rows"></tbody>
+    </table>
+    <button class="ghost" id="t-add">+ Sətir əlavə et</button>
+    <label class="field">
+      <span>Son sətirdən ağır olanda, 1 kq üçün</span>
+      <input type="number" id="t-perkg" min="0" step="0.01">
+    </label>
+    <div class="actions">
+      <button class="ghost danger" id="t-reset">Defolta qaytar</button>
+      <span class="saved" id="t-saved">Yadda saxlanıldı</span>
+    </div>
+  </details>
+
+  <footer>Nəticə təxminidir: çəki məhsulun adından hesablanır, gömrük rüsumu daxil deyil.</footer>
+
+  <script src="defaults.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+/* Manatla — səhifəyə əlavə olunan nişan və pəncərə */
+
+.manatla-badge {
+  all: initial;
+  display: inline-flex !important;
+  align-items: baseline;
+  gap: 5px;
+  margin: 3px 0 0 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e9f6ef;
+  border: 1px solid #b9e0c9;
+  color: #0b6a3d;
+  font: 600 12px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: help;
+  box-sizing: border-box;
+  max-width: max-content;
+  position: relative;
+  z-index: 2;
+  transition: background 0.15s ease;
+}
+.manatla-badge:hover {
+  background: #d6efe1;
+}
+.manatla-badge b {
+  all: unset;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.manatla-badge i {
+  all: unset;
+  font-weight: 500;
+  font-size: 10.5px;
+  color: #3f7d5c;
+}
+
+#manatla-tip {
+  all: initial;
+  position: fixed;
+  z-index: 2147483647;
+  width: 280px;
+  padding: 12px 14px 10px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #1d2421;
+  border: 1px solid #dfe5e1;
+  box-shadow: 0 10px 30px rgba(15, 30, 22, 0.18), 0 2px 6px rgba(15, 30, 22, 0.08);
+  font: 400 12.5px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  box-sizing: border-box;
+  display: block;
+}
+#manatla-tip[hidden] {
+  display: none !important;
+}
+#manatla-tip * {
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+}
+#manatla-tip .mt-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  color: #0b6a3d;
+}
+#manatla-tip .mt-head span {
+  font-weight: 500;
+  font-size: 11.5px;
+  color: #6b7670;
+}
+#manatla-tip .mt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px dashed #e6ebe8;
+}
+#manatla-tip .mt-row span {
+  color: #4d5752;
+  min-width: 0;
+}
+#manatla-tip .mt-row em {
+  font-style: normal;
+  font-size: 11px;
+  color: #8a948f;
+}
+#manatla-tip .mt-row b {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#manatla-tip .mt-weight label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  color: #4d5752;
+}
+#manatla-tip .mt-weight input {
+  width: 64px;
+  padding: 3px 6px;
+  border: 1px solid #cfd8d3;
+  border-radius: 6px;
+  background: #f7faf8;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+}
+#manatla-tip .mt-weight input:focus {
+  border-color: #13955a;
+  background: #fff;
+}
+#manatla-tip .mt-total {
+  border-bottom: 0;
+  padding-top: 7px;
+}
+#manatla-tip .mt-total span,
+#manatla-tip .mt-total b {
+  font-weight: 700;
+  font-size: 14px;
+  color: #0b6a3d;
+}
+#manatla-tip .mt-foot {
+  margin-top: 6px;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #8a948f;
+}
