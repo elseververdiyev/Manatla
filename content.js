@@ -149,9 +149,9 @@
   }
 
   function estimateWeight(el) {
-    let w = W.estimate(cardText(el), settings.defaultWeight);
+    let w = W.estimate(cardText(el));
     if (!w.matched && isProductPage()) {
-      const w2 = W.estimate(pageTitle(), settings.defaultWeight);
+      const w2 = W.estimate(pageTitle());
       if (w2.matched) w = w2;
     }
     return w;
@@ -164,17 +164,19 @@
     const fee = 1 + (Number(settings.bankFee) || 0) / 100;
     const item = e.amount * rate * fee;
     const kg = e.override != null ? e.override : e.weight.kg;
-    const originId = manatlaOriginFor(settings, HOST, e.cur);
-    const tariff = settings.tariffs[originId] || null;
+    const country = manatlaOriginFor(settings, HOST, e.cur);
+    const tariff = manatlaTariff(settings, country);
+    const company = settings.companies[settings.activeCompany];
     let cargo = null;
-    if (settings.showCargo && tariff) {
+    if (settings.showCargo && tariff && kg != null) {
       const v = manatlaCargo(tariff, kg);
       if (v != null) {
         if (tariff.currency === 'AZN') cargo = v;
         else if (rateFor(tariff.currency)) cargo = v * rateFor(tariff.currency);
       }
     }
-    return { rate, item, kg, cargo, tariff, total: item + (cargo || 0) };
+    const where = (company ? company.name : '') + (country ? ' · ' + (MANATLA_COUNTRIES[country] || country) : '');
+    return { rate, item, kg, cargo, tariff, where, total: item + (cargo || 0) };
   }
 
   const fmt = (n) => n.toFixed(2);
@@ -200,17 +202,34 @@
     return b;
   }
 
+  const TRUCK =
+    '<svg viewBox="0 0 17 12" width="14" height="10" aria-hidden="true">' +
+    '<path d="M1 1.5h9v7.5H1zM10 4h3.2L16 6.8V9h-6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<circle cx="4" cy="10" r="1.5" fill="currentColor"/><circle cx="12.6" cy="10" r="1.5" fill="currentColor"/></svg>';
+
   function render(e) {
     const c = calc(e);
-    if (!c) {
-      e.badge.style.display = 'none';
-      return;
+    e.badge.classList.toggle('manatla-nocalc', !c);
+    if (!c) return;
+    // çəki naməlumdur, amma tarif var — karqo daxil deyil, "?" ilə göstəririk
+    const noWeight = c.kg == null && settings.showCargo && c.tariff;
+    const html =
+      '<b>≈ ' + fmt(c.total) + ' ₼</b>' +
+      (c.cargo != null ? '<i>' + TRUCK + '</i>' : noWeight ? '<i class="manatla-q">' + TRUCK + '?</i>' : '');
+    if (e.html !== html) {
+      e.html = html;
+      e.badge.innerHTML = html;
+      e.badge.setAttribute(
+        'aria-label',
+        '≈ ' + fmt(c.total) + ' manat, ' +
+          (c.cargo != null ? 'karqo daxil' : noWeight ? 'karqosuz — çəki naməlumdur' : 'karqosuz')
+      );
+      e.size = null;
+      if (e.mode === 'float') {
+        e.placeKey = '';
+        schedulePosition();
+      }
     }
-    e.badge.style.display = '';
-    const cargoLabel = c.cargo != null ? 'karqo daxil' : settings.showCargo ? 'karqosuz' : '';
-    e.badge.innerHTML =
-      '<b>≈ ' + fmt(c.total) + ' ₼</b>' + (cargoLabel ? '<i>' + cargoLabel + '</i>' : '');
-    e.badge.title = '';
     if (tipEntry === e && !tip.hidden) fillTipValues(e);
   }
 
@@ -259,7 +278,7 @@
         '<div class="mt-row"><span>Qiymət</span><b data-k="orig"></b></div>' +
         '<div class="mt-row"><span>Manatla</span><b data-k="item"></b></div>' +
         '<div class="mt-row mt-weight"><span>Çəki <em data-k="label"></em></span>' +
-        '<label><input type="number" min="0.01" step="0.05" data-k="kg"> kq</label></div>' +
+        '<label><input type="number" min="0.01" step="0.05" placeholder="?" data-k="kg"> kq</label></div>' +
         '<div class="mt-row"><span>Karqo <em data-k="tariff"></em></span><b data-k="cargo"></b></div>' +
         '<div class="mt-row mt-total"><span>Cəmi</span><b data-k="total"></b></div>' +
         '<div class="mt-foot" data-k="foot"></div>';
@@ -283,20 +302,26 @@
     q('orig').textContent = e.raw;
     q('item').textContent = fmt(c.item) + ' ₼';
     q('label').textContent = e.override != null ? '(siz)' : '(' + e.weight.label + ')';
-    if (withInput) q('kg').value = c.kg;
-    q('tariff').textContent = c.tariff ? '(' + c.tariff.name + ')' : '';
+    if (withInput) q('kg').value = c.kg != null ? c.kg : '';
+    q('tariff').textContent = c.where ? '(' + c.where + ')' : '';
     q('cargo').textContent = !settings.showCargo
       ? 'söndürülüb'
-      : c.cargo != null
-        ? fmt(c.cargo) + ' ₼'
-        : 'tarif yoxdur';
+      : !c.tariff
+        ? 'tarif yoxdur'
+        : c.cargo != null
+          ? fmt(c.cargo) + ' ₼'
+          : c.kg == null
+            ? 'çəkini yazın'
+            : 'tarif yoxdur';
     q('total').textContent = '≈ ' + fmt(c.total) + ' ₼';
     const fee = Number(settings.bankFee) || 0;
     q('foot').innerHTML =
       '1 ' + esc(e.cur) + ' = ' + fmtRate(c.rate) + ' ₼ · ' + esc(ratesInfo.source) + ', ' + esc(ratesInfo.date) +
       (ratesInfo.stale ? ' (köhnə)' : '') +
       (fee ? '<br>Bank faizi: +' + esc(fee) + '%' : '') +
-      '<br>Çəki təxminidir — dəqiqləşdirmək üçün dəyişin.';
+      (c.kg == null
+        ? '<br>Çəkini adından tapa bilmədik — yazsanız karqo əlavə olunar.'
+        : '<br>Çəki təxminidir — dəqiqləşdirmək üçün dəyişin.');
   }
 
   function positionTip(anchor) {
@@ -308,6 +333,183 @@
     if (top + th > window.innerHeight - 8) top = Math.max(8, r.top - th - 6);
     tip.style.left = left + 'px';
     tip.style.top = top + 'px';
+  }
+
+  // ---------- Yerləşdirmə ----------
+  // Nişan əvvəlcə qiymətin yanına (axına) qoyulur. Əgər bu, sabit ölçülü və "overflow" gizlədən
+  // bir qutunu daşdırırsa (məs. Hepsiburada), nişan səhifə üzərindəki ayrıca qata köçürülür və
+  // qiymətin yanındakı boş yerə mütləq mövqe ilə qoyulur — saytın düzülüşü dəyişmir.
+  const layer = document.createElement('div');
+  layer.id = 'manatla-layer';
+  const floats = new Set();
+  const OURS_SEL = '#manatla-layer,#manatla-tip,.manatla-badge';
+
+  function clipAncestors(el) {
+    const out = [];
+    let n = el.parentElement;
+    for (let i = 0; n && i < 12 && n !== document.body && n !== document.documentElement; i++, n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
+        out.push(n);
+        if (out.length === 3) break;
+      }
+    }
+    return out;
+  }
+
+  function placeNew(list) {
+    // 1) oxu: daşma yoxlaması üçün ilkin ölçülər
+    const before = list.map((e) => {
+      e.clips = clipAncestors(e.el);
+      return e.clips.map((c) => [c.scrollWidth, c.scrollHeight]);
+    });
+    // 2) yaz: hamısını axına qoy
+    for (const e of list) {
+      e.mode = 'inline';
+      e.el.insertAdjacentElement('afterend', e.badge);
+    }
+    // 3) oxu: hansıları qutunu daşdırdı?
+    const bad = list.filter((e, i) => overflowsClip(e, before[i]));
+    // 4) yaz
+    for (const e of bad) makeFloat(e);
+  }
+
+  function overflowsClip(e, before) {
+    const b = e.badge.getBoundingClientRect();
+    const p = e.el.getBoundingClientRect();
+    return e.clips.some((c, j) => {
+      const [w0, h0] = before[j];
+      if (c.scrollHeight > h0 + 1 && c.scrollHeight > c.clientHeight + 1) return true;
+      if (c.scrollWidth > w0 + 1 && c.scrollWidth > c.clientWidth + 1) return true;
+      const r = c.getBoundingClientRect();
+      // qiymət qutunun içindədir, nişan isə kənara çıxıb
+      if (b.bottom > r.bottom + 1 && p.bottom <= r.bottom + 1) return true;
+      if (b.right > r.right + 1 && p.right <= r.right + 1) return true;
+      return false;
+    });
+  }
+
+  function makeFloat(e) {
+    e.mode = 'float';
+    e.placeKey = '';
+    e.badge.classList.add('manatla-float', 'manatla-off');
+    if (!layer.isConnected) document.documentElement.appendChild(layer);
+    layer.appendChild(e.badge);
+    floats.add(e);
+    schedulePosition();
+  }
+
+  function attach(e) {
+    if (e.mode === 'float') {
+      if (!layer.isConnected) document.documentElement.appendChild(layer);
+      if (!e.badge.isConnected) layer.appendChild(e.badge);
+    } else if (!e.badge.isConnected) {
+      e.el.insertAdjacentElement('afterend', e.badge);
+    }
+  }
+
+  function detach(el, e) {
+    e.badge.remove();
+    floats.delete(e);
+    tracked.delete(el);
+    if (tipEntry === e) {
+      pinned = null;
+      hideTip();
+    }
+  }
+
+  // Nöqtədə (bizim elementlər nəzərə alınmadan) ən üstdəki element
+  function topAt(x, y) {
+    if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) return undefined;
+    for (const n of document.elementsFromPoint(x, y)) if (!n.closest(OURS_SEL)) return n;
+    return null;
+  }
+
+  // Sahədə neçə nöqtə məşğuldur? 0 — boşdur (orada yalnız qiymətin öz valideynləri görünür)
+  function blocked(el, x, y, w, h) {
+    let n = 0;
+    for (const y0 of [y + 2, y + h - 2]) {
+      for (const x0 of [x + 2, x + w / 2, x + w - 2]) {
+        const t = topAt(x0, y0);
+        if (t === undefined) n += 3; // ekrandan kənar
+        else if (t && t !== el && !t.contains(el)) n++;
+      }
+    }
+    return n;
+  }
+
+  let posRaf = 0;
+  function schedulePosition() {
+    if (!posRaf && floats.size) posRaf = requestAnimationFrame(positionFloats);
+  }
+
+  function positionFloats() {
+    posRaf = 0;
+    if (!floats.size) return;
+    if (!layer.isConnected) document.documentElement.appendChild(layer);
+    const L = layer.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const placed = []; // bu keçiddə yerləşdirilmiş nişanlar (ekran koordinatları)
+    for (const e of floats) {
+      const r = e.el.getBoundingClientRect();
+      let show = r.width >= 2 && r.height >= 2 && r.bottom > -40 && r.top < vh + 40;
+      // qiymət sürüşən konteynerin (karusel) görünən hissəsindən kənardadırsa — gizlət
+      if (show) {
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        for (const c of e.clips || []) {
+          if (!c.isConnected) continue;
+          const cr = c.getBoundingClientRect();
+          if (cx < cr.left || cx > cr.right || cy < cr.top || cy > cr.bottom) {
+            show = false;
+            break;
+          }
+        }
+        // üstünü başqa element örtübsə (yapışqan başlıq, modal) — gizlət
+        if (show) {
+          const t = topAt(cx, cy);
+          if (t && t !== e.el && !e.el.contains(t) && !t.contains(e.el)) show = false;
+        }
+      }
+      e.badge.classList.toggle('manatla-off', !show);
+      if (!show) continue;
+
+      if (!e.size) e.size = [e.badge.offsetWidth, e.badge.offsetHeight];
+      const [bw, bh] = e.size;
+      // Səhifə sürüşdükdə qiymətin sənəddəki yeri dəyişmir — yeri yenidən seçmirik
+      const key = [r.left - L.left, r.top - L.top, r.width, r.height].map(Math.round).join(',');
+      if (key !== e.placeKey) {
+        const midY = r.top + (r.height - bh) / 2;
+        const cands = [
+          [r.right + 5, midY], // sağda
+          [r.left, r.bottom + 2], // aşağıda
+          [r.left, r.top - bh - 2], // yuxarıda
+          [r.right - bw, r.bottom + 2], // aşağıda, sağa düzlənmiş
+          [r.right - bw, r.top - bh - 2], // yuxarıda, sağa düzlənmiş
+          [r.left - bw - 5, midY] // solda
+        ];
+        // boş yer varsa ilk boşu, yoxdursa ən az şey örtəni seç
+        let pick = cands[0];
+        let best = Infinity;
+        for (const c of cands) {
+          // digər üzən nişanların üstünə düşməsin
+          const hitsOurs = placed.some(
+            ([x, y, w, h]) => c[0] < x + w + 2 && c[0] + bw + 2 > x && c[1] < y + h + 1 && c[1] + bh + 1 > y
+          );
+          const n = blocked(e.el, c[0], c[1], bw, bh) + (hitsOurs ? 6 : 0);
+          if (n < best) {
+            best = n;
+            pick = c;
+          }
+          if (n === 0) break;
+        }
+        e.offset = [pick[0] - r.left, pick[1] - r.top];
+        e.placeKey = key;
+      }
+      e.badge.style.left = Math.round(r.left - L.left + e.offset[0]) + 'px';
+      e.badge.style.top = Math.round(r.top - L.top + e.offset[1]) + 'px';
+      placed.push([r.left + e.offset[0], r.top + e.offset[1], bw, bh]);
+    }
   }
 
   // ---------- Skan ----------
@@ -341,23 +543,21 @@
     // köhnə qeydləri yoxla
     for (const [el, e] of tracked) {
       if (!el.isConnected) {
-        e.badge.remove();
-        tracked.delete(el);
+        detach(el, e);
         continue;
       }
       const t = norm(textOf(el));
       if (t !== e.text) {
         const p = parsePrice(t);
         if (!p) {
-          e.badge.remove();
           el.removeAttribute('data-manatla');
-          tracked.delete(el);
+          detach(el, e);
           continue;
         }
         Object.assign(e, p, { text: t, raw: t });
         render(e);
       }
-      if (!e.badge.isConnected) el.insertAdjacentElement('afterend', e.badge);
+      attach(e);
     }
 
     const fresh = [];
@@ -383,9 +583,10 @@
       const e = Object.assign(f, { weight: estimateWeight(f.el), override: null });
       e.badge = makeBadge(e);
       tracked.set(f.el, e);
-      f.el.insertAdjacentElement('afterend', e.badge);
       render(e);
     }
+    if (fresh.length) placeNew(fresh);
+    schedulePosition();
   }
 
   function clearAll() {
@@ -394,6 +595,7 @@
       el.removeAttribute('data-manatla');
     }
     tracked.clear();
+    floats.clear();
     pinned = null;
     hideTip();
   }
@@ -413,7 +615,9 @@
   }
 
   const isOurs = (node) =>
-    node.nodeType === 1 ? node.id === 'manatla-tip' || node.classList?.contains('manatla-badge') : false;
+    node.nodeType === 1
+      ? node.id === 'manatla-tip' || node.id === 'manatla-layer' || node.classList?.contains('manatla-badge')
+      : false;
 
   const observer = new MutationObserver((muts) => {
     for (const m of muts) {
@@ -443,7 +647,7 @@
   }
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'sync' && changes.settings) {
+    if (area === 'local' && changes.settings) {
       const wasActive = active();
       settings = manatlaMerge(changes.settings.newValue);
       if (!active()) clearAll();
@@ -467,15 +671,27 @@
   });
 
   (async () => {
-    const { settings: stored } = await chrome.storage.sync.get('settings');
-    settings = manatlaMerge(stored);
+    settings = await manatlaLoadSettings();
     ratesInfo = await loadRates(false);
     if (!ratesInfo) return; // məzənnə yoxdursa heç nə göstərmirik
     scan();
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     window.addEventListener('scroll', () => scheduleScan(700), { passive: true });
     document.addEventListener('click', () => scheduleScan(700), true);
-    window.addEventListener('resize', () => !tip.hidden && tipEntry && positionTip(tipEntry.badge));
-    window.addEventListener('scroll', () => !tip.hidden && tipEntry && positionTip(tipEntry.badge), { passive: true });
+    // daxili sürüşmələr (karusellər) də daxil — "capture" ilə tuturuq
+    document.addEventListener(
+      'scroll',
+      () => {
+        schedulePosition();
+        if (!tip.hidden && tipEntry) positionTip(tipEntry.badge);
+      },
+      { passive: true, capture: true }
+    );
+    window.addEventListener('resize', () => {
+      schedulePosition();
+      if (!tip.hidden && tipEntry) positionTip(tipEntry.badge);
+    });
+    // şəkil yüklənməsi kimi mutasiyasız düzülüş dəyişiklikləri üçün
+    setInterval(() => document.visibilityState === 'visible' && schedulePosition(), 1200);
   })();
 })();

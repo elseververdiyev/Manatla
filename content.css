@@ -3,15 +3,17 @@
 .manatla-badge {
   all: initial;
   display: inline-flex !important;
-  align-items: baseline;
-  gap: 5px;
-  margin: 3px 0 0 6px;
-  padding: 2px 8px;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  margin: 1px 0 0 4px;
+  padding: 0 6px;
   border-radius: 999px;
   background: #e9f6ef;
   border: 1px solid #b9e0c9;
   color: #0b6a3d;
-  font: 600 12px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font: 700 11.5px/16px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  letter-spacing: 0;
   white-space: nowrap;
   vertical-align: middle;
   cursor: help;
@@ -26,14 +28,47 @@
 }
 .manatla-badge b {
   all: unset;
-  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .manatla-badge i {
   all: unset;
-  font-weight: 500;
-  font-size: 10.5px;
+  display: inline-flex;
   color: #3f7d5c;
+}
+.manatla-badge svg {
+  display: block;
+}
+/* çəki naməlumdur — karqo daxil deyil */
+.manatla-badge i.manatla-q {
+  align-items: center;
+  gap: 1px;
+  color: #9aa69f;
+  font-weight: 700;
+  font-size: 10.5px;
+}
+.manatla-badge.manatla-nocalc,
+.manatla-badge.manatla-off {
+  display: none !important;
+}
+
+/* Sığmayan qiymətlər üçün səhifə üzərindəki qat */
+#manatla-layer {
+  all: initial;
+  display: block !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: visible !important;
+  z-index: 2147483000 !important;
+  pointer-events: none !important;
+}
+#manatla-layer .manatla-badge.manatla-float {
+  position: absolute !important;
+  margin: 0 !important;
+  pointer-events: auto;
+  box-shadow: 0 1px 3px rgba(15, 30, 22, 0.18);
 }
 
 #manatla-tip {

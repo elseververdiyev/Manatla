@@ -93,7 +93,8 @@ var MANATLA_WEIGHTS = (function () {
     return n >= 2 && n <= 24 ? n : 1;
   }
 
-  function estimate(text, fallbackKg) {
+  // Çəki tapılmasa kg: null qaytarır (istifadəçi özü yazır)
+  function estimate(text) {
     const t = fold(text) + ' ';
     const exp = explicitWeight(t);
     for (const c of COMPILED) {
@@ -106,7 +107,7 @@ var MANATLA_WEIGHTS = (function () {
       }
     }
     if (exp) return { kg: round(exp), label: 'başlıqdakı çəki', matched: true };
-    return { kg: fallbackKg, label: 'naməlum — standart çəki', matched: false };
+    return { kg: null, label: 'naməlum', matched: false };
   }
 
   function round(kg) {

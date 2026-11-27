@@ -33,9 +33,77 @@
     </div>
     <div class="muted" id="site-count"></div>
     <label class="field">
-      <span>Bu sayt üçün karqo tarifi</span>
+      <span>Bu sayt hansı ölkədən göndərir</span>
       <select id="site-origin"></select>
     </label>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <div class="label">Karqo</div>
+      <label class="switch small" title="Karqo xərcini əlavə et">
+        <input type="checkbox" id="showCargo">
+        <span></span>
+      </label>
+    </div>
+    <div class="company-row">
+      <select id="company" aria-label="Karqo şirkəti"></select>
+      <button class="ghost" id="c-add" title="Yeni karqo şirkəti əlavə et">+ Yeni</button>
+    </div>
+
+    <details id="editor">
+      <summary>Tarifləri redaktə et</summary>
+
+      <label class="field">
+        <span>Şirkətin adı</span>
+        <input type="text" id="c-name" maxlength="40">
+      </label>
+
+      <div class="tabs" id="country-tabs" role="tablist"></div>
+
+      <div class="tariff">
+        <div class="row">
+          <span class="muted" id="t-hint"></span>
+          <label class="inline">
+            Valyuta
+            <select id="t-currency">
+              <option>AZN</option>
+              <option>USD</option>
+              <option>EUR</option>
+              <option>TRY</option>
+            </select>
+          </label>
+        </div>
+        <table class="rows">
+          <thead><tr><th>Çəki (kq-a qədər)</th><th>Qiymət</th><th></th></tr></thead>
+          <tbody id="t-rows"></tbody>
+        </table>
+        <button class="ghost wide" id="t-add">+ Sətir əlavə et</button>
+        <label class="field">
+          <span>Son sətirdən ağır olanda, 1 kq üçün</span>
+          <input type="number" id="t-perkg" min="0" step="0.01" placeholder="məs. 5.98">
+        </label>
+      </div>
+
+      <div class="actions">
+        <button class="ghost danger" id="c-delete">Şirkəti sil</button>
+        <button class="ghost" id="c-reset" hidden>Defolta qaytar</button>
+        <span class="saved" id="t-saved">Yadda saxlanıldı</span>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="label">Hesablama</div>
+    <label class="field">
+      <span>Bank faizi (%) — kartla xarici valyutada ödəyəndə</span>
+      <input type="number" id="bankFee" min="0" step="0.1">
+    </label>
+    <details class="sub">
+      <summary>Valyuta → ölkə</summary>
+      <p class="muted">Sayt üçün ölkə seçilməyibsə, qiymətin valyutasına görə bu ölkənin tarifi işlədilir.</p>
+      <div class="map" id="cur-map"></div>
+    </details>
   </section>
 
   <section class="card">
@@ -46,60 +114,6 @@
     <div class="rates" id="rates"></div>
     <div class="muted" id="rates-src"></div>
   </section>
-
-  <section class="card">
-    <div class="label">Hesablama</div>
-    <label class="check">
-      <input type="checkbox" id="showCargo">
-      <span>Karqo xərcini əlavə et</span>
-    </label>
-    <div class="grid2">
-      <label class="field">
-        <span>Standart çəki (kq)</span>
-        <input type="number" id="defaultWeight" min="0.05" step="0.05">
-      </label>
-      <label class="field">
-        <span>Bank faizi (%)</span>
-        <input type="number" id="bankFee" min="0" step="0.1">
-      </label>
-    </div>
-  </section>
-
-  <details class="card" id="tariffs-card">
-    <summary>Karqo tarifləri</summary>
-
-    <div class="label sub">Valyuta → tarif</div>
-    <div class="map" id="cur-map"></div>
-
-    <div class="label sub">Tarifi redaktə et</div>
-    <select id="tariff-select"></select>
-    <div class="grid2">
-      <label class="field">
-        <span>Ad</span>
-        <input type="text" id="t-name">
-      </label>
-      <label class="field">
-        <span>Valyuta</span>
-        <select id="t-currency">
-          <option>AZN</option>
-          <option>USD</option>
-        </select>
-      </label>
-    </div>
-    <table class="rows">
-      <thead><tr><th>Çəki (kq-a qədər)</th><th>Qiymət</th><th></th></tr></thead>
-      <tbody id="t-rows"></tbody>
-    </table>
-    <button class="ghost" id="t-add">+ Sətir əlavə et</button>
-    <label class="field">
-      <span>Son sətirdən ağır olanda, 1 kq üçün</span>
-      <input type="number" id="t-perkg" min="0" step="0.01">
-    </label>
-    <div class="actions">
-      <button class="ghost danger" id="t-reset">Defolta qaytar</button>
-      <span class="saved" id="t-saved">Yadda saxlanıldı</span>
-    </div>
-  </details>
 
   <footer>Nəticə təxminidir: çəki məhsulun adından hesablanır, gömrük rüsumu daxil deyil.</footer>
 

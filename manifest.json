@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Manatla — qiymət + karqo, manatla",
   "short_name": "Manatla",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Xarici saytlardakı qiymətləri canlı məzənnə ilə manata çevirir və karqo xərcini əlavə edərək təxmini yekun məbləği göstərir.",
   "permissions": ["storage"],
   "host_permissions": [
