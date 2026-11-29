@@ -1,0 +1,8 @@
+# Gizli açar — HEÇ VAXT repoya düşməməlidir
+*.pem
+
+# Paketlənmiş fayllar (GitHub Releases-ə yüklənir, repoda saxlanılmır)
+*.crx
+*.zip
+add_ons/
+dist/

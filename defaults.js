@@ -17,35 +17,35 @@ var MANATLA_DEFAULTS = {
   disabledSites: [],
   siteOrigins: {}, // { "hepsiburada.com": "tr" } — sayt hansı ölkədən göndərir
   currencyOrigins: { TRY: 'tr', USD: 'us', EUR: 'es', CNY: 'cn', GBP: 'gb', RUB: '' },
-  activeCompany: 'expargo',
-  tariffsVersion: 2,
+  activeCompany: 'sample_tr',
+  tariffsVersion: 3,
   companies: {} // aşağıda doldurulur
 };
 
 // Hazır şirkətlər. tariffs[ölkə] = { currency, rows: [[çəki_həddi_kq, qiymət], ...], perKg }
 // rows: "bu çəkiyə qədər" bu qiymət; perKg: son sətirdən ağır bağlamalar üçün 1 kq-nın qiyməti.
-// Mənbə: expargo.com/pricing, "Bölgələr və təhvil məntəqələri", 26.11.2026.
+// Bunlar nümunə tariflərdir — istifadəçi öz karqo şirkətinin aktual tarifini popup-dan yazır.
 // tariffsVersion artırılanda bu şirkətlər istifadəçinin ayarlarında yenilənir.
 (function () {
   const t = (rows, perKg) => ({ currency: 'AZN', rows, perKg });
-  const expargoAbroad = {
+  const sampleAbroad = {
     cn: t([[0.1, 7.46], [0.25, 10.27], [0.5, 14.94], [0.7, 16.81], [1, 18.68]], 18.68),
     es: t([[0.1, 3.64], [0.25, 7.72], [0.5, 11.82], [0.75, 13.86], [1, 15.9]], 15.9),
     us: t([[0.1, 7.05], [0.25, 10.79], [0.5, 14.53], [0.75, 16.4], [1, 18.27]], 18.27)
   };
   MANATLA_DEFAULTS.companies = {
-    expargo: {
-      name: 'Expargo (Iğdır)',
+    sample_tr: {
+      name: 'Nümunə (Türkiyə)',
       tariffs: Object.assign(
         { tr: t([[0.1, 1.19], [0.25, 2.89], [0.5, 4.21], [0.75, 5.05], [1, 5.98]], 5.98) },
-        JSON.parse(JSON.stringify(expargoAbroad))
+        JSON.parse(JSON.stringify(sampleAbroad))
       )
     },
-    expargo_ist: {
-      name: 'Expargo (İstanbul)',
+    sample_ist: {
+      name: 'Nümunə (İstanbul)',
       tariffs: Object.assign(
         { tr: t([[0.1, 2.04], [0.25, 3.74], [0.5, 5.61], [0.75, 7.01], [1, 7.46]], 7.46) },
-        JSON.parse(JSON.stringify(expargoAbroad))
+        JSON.parse(JSON.stringify(sampleAbroad))
       )
     }
   };
@@ -82,7 +82,7 @@ function manatlaMerge(stored) {
     // köhnə format (0.1.0): { tr, tr_ist, us, cn, es } → şirkətlər
     const filled = (t) => t && ((t.rows && t.rows.length) || t.perKg > 0);
     const pick = (t) => ({ currency: t.currency || 'AZN', rows: t.rows || [], perKg: t.perKg || 0 });
-    const main = out.companies.expargo;
+    const main = out.companies.sample_tr;
     for (const c of ['tr', 'us', 'cn', 'es']) if (filled(stored.tariffs[c])) main.tariffs[c] = pick(stored.tariffs[c]);
     if (filled(stored.tariffs.tr_ist)) {
       out.companies.istanbul = { name: stored.tariffs.tr_ist.name || 'İstanbul', tariffs: { tr: pick(stored.tariffs.tr_ist) } };
